@@ -39,6 +39,12 @@
 #define ENV_NUM_MOTORS "GYMFC_NUM_MOTORS"
 #define ENV_SUPPORTED_SENSORS "GYMFC_SUPPORTED_SENSORS"
 
+#define MIN_OFFSET_X -0.01
+#define MIN_OFFSET_Y 0.0
+
+#define MAX_OFFSET_X 0.01
+#define MAX_OFFSET_Y 0.3
+
 namespace gazebo
 {
   static const std::string kDefaultCmdPubTopic = "/aircraft/command/motor";
@@ -109,6 +115,7 @@ class FlightControllerPlugin : public WorldPlugin
   // reset.
 	private: void SoftReset();
 
+  private: void ChangePayload();
 
   /// \brief Callback from the digital twin to recieve ESC sensor values
   // where each ESC/motor will be a separate message
@@ -199,6 +206,8 @@ class FlightControllerPlugin : public WorldPlugin
   private: std::string centerOfThrustReferenceLinkName; 
   private: ignition::math::Vector3d cot;
   private: sdf::ElementPtr modelElement;
+
+  private: gazebo::physics::LinkPtr batteryLink;
   };
 }
 #endif

@@ -6,8 +6,9 @@ from gymfc.envs.fc_env import FlightControlEnv
 
 
 class Sim(FlightControlEnv):
-    def Sim(self, aircraft_config, config=None):
-        super(self, Sim).__init__(aircraft_config, config_filepath=config)
+
+    def __init__(self, aircraft_config, config=None):
+        super().__init__(aircraft_config, config_filepath=config, loop=None, verbose=True)
 
     def state(self):
         pass

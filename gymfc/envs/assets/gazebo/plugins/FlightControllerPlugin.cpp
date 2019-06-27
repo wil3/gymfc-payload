@@ -333,11 +333,51 @@ void FlightControllerPlugin::ProcessSDF(sdf::ElementPtr _sdf)
 void FlightControllerPlugin::SoftReset()
 {
   //this->world->Reset();
-  this->world->ResetTime();
   this->world->ResetEntities(gazebo::physics::Base::BASE);
 	this->world->ResetPhysicsStates();
+  this->world->ResetTime();
+
 }
 
+void FlightControllerPlugin::ChangePayload()
+{
+  //this->world->Step(1);
+  //this->world->ResetTime();
+  double	randomX = ignition::math::Rand::DblUniform(MIN_OFFSET_X, MAX_OFFSET_X);
+  physics::ModelPtr model = this->world->ModelByName("nf1");
+  physics::JointPtr joint = model->GetJoint("battery_joint");
+  physics::LinkPtr child = joint->GetChild();
+  physics::LinkPtr parent = joint->GetParent();
+  gzdbg << "Offset X=" << randomX << std::endl;
+  joint->SetPosition(0, randomX);
+  joint->SetUpperLimit(0, randomX);
+  joint->SetLowerLimit(0, randomX);
+ //joint->SetPosition(1, 1);
+
+  /*  
+  joint->Detach();
+
+  gazebo::physics::DARTJointPtr dartJoint = boost::dynamic_pointer_cast<gazebo::physics::DARTJoint>(joint);
+  dartJoint->Detach();
+  this->world->Step(1);
+  this->world->ResetTime();
+  gzdbg << " Connected? " << joint->AreConnected(child, parent) << std::endl;
+  double	randomY = ignition::math::Rand::DblUniform(MIN_OFFSET_Y, MAX_OFFSET_Y);
+//this->batteryLink->SetWorldPose( ignition::math::Pose3d(randomX, randomY, 0, 0, 0, 1.5708), true, true);
+  //this->batteryLink->SetWorldPose( ignition::math::Pose3d(5, 2, 0, 0, 0, 1.5708), false, false);
+  this->batteryLink->SetRelativePose(ignition::math::Pose3d(1, 1, 0, 0, 0, 1.5708), true, true);
+  //this->batteryLink->SetInitialRelativePose(ignition::math::Pose3d(5, 2, 0, 0, 0, 1.5708));
+
+  //this->batteryLink->Update();
+  //ignition::math::Vector3d batteryPos = this->batteryLink->WorldPose().Pos();
+  ignition::math::Vector3d batteryPos = this->batteryLink->RelativePose().Pos();
+  joint->Attach(parent, child);
+  gzdbg << "Battery Pose X=" << batteryPos.X() << " Y=" << batteryPos.Y() << " Z=" << batteryPos.Z() << std::endl;
+  this->world->Step(1);
+  this->world->ResetTime();
+  */
+
+}
 
 physics::LinkPtr FlightControllerPlugin::FindLinkByName(physics::ModelPtr _model, std::string _linkName)
 {
@@ -461,6 +501,9 @@ void FlightControllerPlugin::LoadDigitalTwin()
     return;
   }
 
+  // Get reference to battery so we can keep changing its pose on reset
+  this->batteryLink = FindLinkByName(model, "battery");
+
   physics::ModelPtr supportModel = this->world->ModelByName(kTrainingRigModelName);
   if (!supportModel){
     gzerr << "Could not find training rig model." << std::endl;
@@ -581,6 +624,9 @@ void FlightControllerPlugin::LoopThread()
   this->LoadDigitalTwin();
 	while (1){
 
+  //this->world->ModelByName("nf1")->GetLink("battery")->SetRelativePose(ignition::math::Pose3d(5, 2, 0, 0, 0, 1.5708), true, true);
+ //this->world->ModelByName("nf1")->GetJoint("battery_joint")->Update();
+
 		bool ac_received = this->ReceiveAction();
 
     //gzdbg << "Received?" << ac_received << std::endl;
@@ -598,6 +644,9 @@ void FlightControllerPlugin::LoopThread()
       //gzdbg << " Sensors flushed." << std::endl;
       this->state.set_sim_time(this->world->SimTime().Double());
       this->state.set_status_code(gymfc::msgs::State_StatusCode_OK);
+
+      this->ChangePayload();
+
       this->SendState();
       continue;
     }

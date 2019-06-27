@@ -138,6 +138,7 @@ class FlightControlEnv(ABC):
             config_filepath: If provided will override default config
         """
 
+        print ("VERBOSE? ", verbose)
         self.verbose = verbose
         self.aircraft_sdf_filepath = aircraft_config
         self.enabled_sensor_measurements = []
@@ -474,9 +475,10 @@ aircraft_plugin_dir)
         p = None
         if self.verbose:
             p = subprocess.Popen(["gzserver", "--verbose", target_world], shell=False) 
+            print ("Starting gzserver in verbose mode with process ID=", p.pid)
         else:
             p = subprocess.Popen(["gzserver", target_world], shell=False) 
-        print ("Starting gzserver with process ID=", p.pid)
+            print ("Starting gzserver in normal mode with process ID=", p.pid)
         self.process_ids.append(p.pid)
 
 
